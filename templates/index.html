@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BU-Flower Store - ระบบจัดการร้านดอกไม้</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'purple-500': '#8B5CF6',
+                        'purple-600': '#7C3AED',
+                        'orange-500': '#F97316',
+                        'orange-600': '#EA580C'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-orange-50 min-h-screen">
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-purple-600">BU-Flower Store</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{{ url_for('index') }}" class="text-purple-600 hover:text-purple-800 font-medium">หน้าหลัก</a>
+                    <a href="{{ url_for('categories') }}" class="text-purple-600 hover:text-purple-800 font-medium">หมวดหมู่</a>
+                    <a href="{{ url_for('add_flower') }}" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium">เพิ่มสินค้า</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">สินค้าดอกไม้ทั้งหมด</h2>
+            <p class="text-gray-600">จัดการสินค้าและหมวดหมู่ในร้าน BU-Flower</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for flower in flowers %}
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                <div class="bg-gradient-to-r from-purple-500 to-orange-500 h-32 flex items-center justify-center">
+                    <div class="text-white text-center">
+                        <div class="text-4xl mb-2">🌸</div>
+                        <div class="text-sm font-medium">{{ flower.category_name }}</div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">{{ flower.name }}</h3>
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <p><span class="font-medium">สี:</span> {{ flower.color or 'ไม่ระบุ' }}</p>
+                        <p><span class="font-medium">ราคา:</span> ฿{{ "%.2f"|format(flower.price) }}</p>
+                        <p><span class="font-medium">คงเหลือ:</span> {{ flower.stock }} ชิ้น</p>
+                    </div>
+                    <div class="mt-4 flex space-x-2">
+                        <a href="{{ url_for('edit_flower', flower_id=flower.flower_id) }}"
+                           class="flex-1 bg-purple-500 hover:bg-purple-600 text-white text-center py-2 px-4 rounded-lg font-medium transition-colors duration-200">
+                            แก้ไข
+                        </a>
+                        <a href="{{ url_for('delete_flower', flower_id=flower.flower_id) }}"
+                           onclick="return confirm('ต้องการลบสินค้านี้หรือไม่?')"
+                           class="flex-1 bg-red-500 hover:bg-red-600 text-white text-center py-2 px-4 rounded-lg font-medium transition-colors duration-200">
+                            ลบ
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not flowers %}
+        <div class="text-center py-12">
+            <div class="text-6xl mb-4">🌺</div>
+            <h3 class="text-xl font-medium text-gray-900 mb-2">ยังไม่มีสินค้า</h3>
+            <p class="text-gray-600 mb-4">เริ่มเพิ่มสินค้าแรกของคุณ</p>
+            <a href="{{ url_for('add_flower') }}" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-medium">
+                เพิ่มสินค้าแรก
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
